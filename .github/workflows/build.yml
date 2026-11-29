@@ -108,7 +108,7 @@ jobs:
             exit 1
           fi
           echo "Found: $BIN"
-          cp "$BIN" ../agda.raw.wasm
+          cp "$BIN" ../agda.wasm
 
       - name: Install binaryen (wasm-opt)
         env:
@@ -118,21 +118,20 @@ jobs:
           curl -sL "https://github.com/WebAssembly/binaryen/releases/download/$VER/binaryen-$VER-x86_64-linux.tar.gz" | tar xz
           echo "$PWD/binaryen-$VER/bin" >> "$GITHUB_PATH"
 
-      - name: Shrink agda.wasm (wasm-opt)
+      - name: Size variant agda.opt-size.wasm (wasm-opt -Oz)
         run: |
-          wasm-opt -Oz --strip-debug agda.raw.wasm -o agda.wasm
-          ls -lh agda.wasm
+          wasm-opt -Oz --strip-debug agda.wasm -o agda.opt-size.wasm
+          ls -lh agda.wasm agda.opt-size.wasm
 
-      - name: Speed variant agda-O3.wasm (wasm-opt -O3)
+      - name: Speed variant agda.opt-speed.wasm (wasm-opt -O3)
         timeout-minutes: 60
         run: |
-          wasm-opt -O3 --strip-debug agda.raw.wasm -o agda-O3.wasm
-          rm agda.raw.wasm
-          ls -lh agda.wasm agda-O3.wasm
+          wasm-opt -O3 --strip-debug agda.wasm -o agda.opt-speed.wasm
+          ls -lh agda.wasm agda.opt-size.wasm agda.opt-speed.wasm
 
       - name: Collect artifacts
         run: |
-          sha256sum agda.wasm agda-O3.wasm > SHA256SUMS.txt
+          sha256sum agda.wasm agda.opt-size.wasm agda.opt-speed.wasm > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
@@ -140,7 +139,8 @@ jobs:
           name: agda-wasm-${{ matrix.ref }}
           path: |
             agda.wasm
-            agda-O3.wasm
+            agda.opt-size.wasm
+            agda.opt-speed.wasm
             SHA256SUMS.txt
           if-no-files-found: error
 
@@ -151,5 +151,5 @@ jobs:
           gh release create "agda-wasm-${{ matrix.ref }}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Agda ${{ matrix.ref }} (WASM)" \
-            --notes "agda.wasm (wasm-opt -Oz, size) and agda-O3.wasm (wasm-opt -O3, speed) for agda/agda@${{ matrix.ref }} (wasm32-wasi). Checksums in SHA256SUMS.txt; usage in the README." \
-            agda.wasm agda-O3.wasm SHA256SUMS.txt
+            --notes "agda.wasm (raw, unoptimized), agda.opt-size.wasm (wasm-opt -Oz, size) and agda.opt-speed.wasm (wasm-opt -O3, speed) for agda/agda@${{ matrix.ref }} (wasm32-wasi). Checksums in SHA256SUMS.txt; usage in the README." \
+            agda.wasm agda.opt-size.wasm agda.opt-speed.wasm SHA256SUMS.txt
