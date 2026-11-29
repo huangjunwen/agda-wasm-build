@@ -150,6 +150,7 @@ jobs:
         run: |
           gh release create "agda-wasm-${{ matrix.ref }}" \
             --repo "$GITHUB_REPOSITORY" \
+            --target main \
             --title "Agda ${{ matrix.ref }} (WASM)" \
             --notes "agda.wasm (raw, unoptimized), agda.opt-size.wasm (wasm-opt -Oz, size) and agda.opt-speed.wasm (wasm-opt -O3, speed) for agda/agda@${{ matrix.ref }} (wasm32-wasi). Checksums in SHA256SUMS.txt; usage in the README." \
             agda.wasm agda.opt-size.wasm agda.opt-speed.wasm SHA256SUMS.txt
