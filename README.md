@@ -7,6 +7,8 @@ Each release (`agda-wasm-vX.Y.Z`) contains:
 - `agda.wasm` — the Agda compiler compiled to `wasm32-wasi`, built with GHC's
   wasm backend (`-O2 --enable-split-sections -foptimise-heavily`) and shrunk
   with Binaryen (`wasm-opt -Oz --strip-debug`)
+- `agda-O3.wasm` — the same build, optimized for speed instead of size with
+  Binaryen (`wasm-opt -O3 --strip-debug`); larger than `agda.wasm`
 - `SHA256SUMS.txt`
 
 ## How it's built
@@ -16,7 +18,8 @@ dev shell defined by that tag's own `flake.nix` — so the GHC wasm toolchain,
 `wasm32-wasi-cabal` and `wasmtime` versions are exactly the ones pinned by
 upstream's `flake.lock` (same as the upstream `[wasm]` CI) — then builds
 `wasm32-wasi-cabal build -O2 --enable-split-sections -foptimise-heavily`
-and runs `wasm-opt -Oz --strip-debug` on the result.
+and runs `wasm-opt -Oz --strip-debug` (size, → `agda.wasm`) and
+`wasm-opt -O3 --strip-debug` (speed, → `agda-O3.wasm`) on the result.
 
 ## Triggers
 
